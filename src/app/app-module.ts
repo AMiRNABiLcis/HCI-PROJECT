@@ -15,18 +15,20 @@ import { HomeComponent } from './components/home/home';
 import { CourseContentComponent } from './components/course-content/course-content';
 
 // PrimeNG Modules
+import { providePrimeNG } from 'primeng/config';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
 import { CardModule } from 'primeng/card';
-import { InputTextareaModule } from 'primeng/inputtextarea';
+import { TextareaModule } from 'primeng/textarea';
+import { TabsModule } from 'primeng/tabs';
 import { DialogModule } from 'primeng/dialog';
-import { TabViewModule } from 'primeng/tabview';
 import { FieldsetModule } from 'primeng/fieldset';
 import { TooltipModule } from 'primeng/tooltip';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { RadioButtonModule } from 'primeng/radiobutton';
 import { PdfViewerModule } from 'ng2-pdf-viewer';
+import Aura from '@primeuix/themes/aura';
 
 @NgModule({
   declarations: [
@@ -46,22 +48,28 @@ import { PdfViewerModule } from 'ng2-pdf-viewer';
     ReactiveFormsModule,
     FormsModule,
     BrowserAnimationsModule,
-    
+
     // PrimeNG UI Modules
     ButtonModule,
     InputTextModule,
     TableModule,
     CardModule,
-    InputTextareaModule,
+    TextareaModule,
+    TabsModule,
     DialogModule,
-    TabViewModule,
     FieldsetModule,
     TooltipModule,
     ProgressBarModule,
     RadioButtonModule,
     PdfViewerModule
   ],
-  providers: [],
+  providers: [
+    providePrimeNG({
+      theme: {
+        preset: Aura
+      }
+    })
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

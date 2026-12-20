@@ -12,17 +12,17 @@ import { AuthService } from '../../services/auth';
 })
 export class InstructorViewComponent implements OnInit {
   myCourses: any[] = [];
-  selectedCourse: any = null; 
-  courseContent: any[] = []; 
+  selectedCourse: any = null;
+  courseContent: any[] = [];
   studentStats: any[] = [];
   showMonitorDialog: boolean = false;
-  
+
   currentUser: string = '';
   role: string = '';
 
   showCreateDialog: boolean = false;
   isEditMode: boolean = false;
-  activeTab: number = 0; 
+  activeTab: string = '0';
 
   courseForm: FormGroup;
   videoForm: FormGroup;
@@ -30,22 +30,22 @@ export class InstructorViewComponent implements OnInit {
   quizForm: FormGroup;
 
   constructor(
-    private fb: FormBuilder, 
+    private fb: FormBuilder,
     private courseService: CourseService,
     private auth: AuthService,
     private cdr: ChangeDetectorRef,
     private ngZone: NgZone
   ) {
     this.courseForm = this.fb.group({
-      id: [null], 
+      id: [null],
       title: ['', Validators.required],
       price: [0, Validators.required]
     });
 
     this.videoForm = this.fb.group({ title: ['', Validators.required], url: ['', Validators.required], duration: [0, Validators.required] });
     this.pdfForm = this.fb.group({ title: ['', Validators.required], url: ['', Validators.required], totalPages: [0, Validators.required] });
-    this.quizForm = this.fb.group({ 
-      title: ['', Validators.required], 
+    this.quizForm = this.fb.group({
+      title: ['', Validators.required],
       questions: this.fb.array([ this.createQuestionGroup() ])
     });
   }
@@ -55,6 +55,7 @@ export class InstructorViewComponent implements OnInit {
     this.role = this.auth.getRole();
     this.loadCourses();
   }
+
   get questions(): FormArray {
     return this.quizForm.get('questions') as FormArray;
   }
@@ -79,7 +80,7 @@ export class InstructorViewComponent implements OnInit {
       this.questions.removeAt(index);
     }
   }
-  
+
   loadCourses() {
     this.courseService.getCourses().subscribe(data => {
       if (this.role === 'admin') {
@@ -107,7 +108,7 @@ export class InstructorViewComponent implements OnInit {
       allProgress: this.courseService.getAllProgress(),
       allGrades: this.courseService.getAllGrades()
     }).subscribe(({ enrollments, content, allProgress, allGrades }) => {
-      
+
       const quizzes = content.filter(c => c.type === 'assignment');
 
       const stats = enrollments.map(enroll => {
@@ -116,14 +117,14 @@ export class InstructorViewComponent implements OnInit {
         content.forEach(item => {
           const itemIdStr = String(item.id);
           let itemPercent = 0;
-          const progEntry = allProgress.find(p => 
+          const progEntry = allProgress.find(p =>
             p.student === enroll.student && String(p.contentId) === itemIdStr
           );
           if (progEntry) {
               itemPercent = progEntry.percentage;
           }
           if (item.type === 'assignment') {
-            const gradeEntry = allGrades.find(g => 
+            const gradeEntry = allGrades.find(g =>
               g.student === enroll.student && String(g.assignmentId) === itemIdStr
             );
             if (gradeEntry) itemPercent = 100;
@@ -133,7 +134,7 @@ export class InstructorViewComponent implements OnInit {
         });
         const avgProgress = content.length > 0 ? Math.round(totalItemProgress / content.length) : 0;
         const quizDetails = quizzes.map(quiz => {
-          const gradeEntry = allGrades.find(g => 
+          const gradeEntry = allGrades.find(g =>
             g.student === enroll.student && String(g.assignmentId) === String(quiz.id)
           );
 
@@ -147,7 +148,7 @@ export class InstructorViewComponent implements OnInit {
                 if (studentAnsIndex !== correctIndex) {
                   const studentText = (q.options && q.options[studentAnsIndex]) ? q.options[studentAnsIndex] : 'No Answer';
                   const correctText = (q.options && q.options[correctIndex]) ? q.options[correctIndex] : 'Unknown';
-                  
+
                   return `Q: "${q.text}" — ❌ Student: ${studentText} | ✅ Correct: ${correctText}`;
                 }
                 return null;
@@ -166,13 +167,13 @@ export class InstructorViewComponent implements OnInit {
         return {
           name: enroll.student,
           status: enroll.status,
-          progress: avgProgress, 
+          progress: avgProgress,
           quizzes: quizDetails
         };
       });
 
-      this.studentStats = [...stats]; 
-      this.cdr.detectChanges(); 
+      this.studentStats = [...stats];
+      this.cdr.detectChanges();
     });
   }
 
@@ -191,7 +192,7 @@ export class InstructorViewComponent implements OnInit {
   saveCourse() {
     if (this.courseForm.invalid) return;
     const courseData = { ...this.courseForm.value, instructor: this.currentUser };
-    
+
     if (this.isEditMode) {
       this.courseService.updateCourse(courseData.id, courseData).subscribe(() => {
         alert('Course Updated');
@@ -228,12 +229,13 @@ export class InstructorViewComponent implements OnInit {
       this.cdr.detectChanges();
     });
   }
+
   moveContent(index: number, direction: 'up' | 'down') {
     if (direction === 'up' && index === 0) return;
     if (direction === 'down' && index === this.courseContent.length - 1) return;
 
     const swapIndex = direction === 'up' ? index - 1 : index + 1;
-    
+
     const itemA = this.courseContent[index];
     const itemB = this.courseContent[swapIndex];
 
@@ -260,8 +262,9 @@ export class InstructorViewComponent implements OnInit {
     const newIndex = this.courseContent.length;
     this.saveContent({ ...this.pdfForm.value, type: 'pdf', courseId: this.selectedCourse.id, index: newIndex }, this.pdfForm);
   }
-  addQuiz() { 
-    if(this.quizForm.invalid) return; 
+
+  addQuiz() {
+    if(this.quizForm.invalid) return;
     const val = this.quizForm.value;
     const mappedQuestions = val.questions.map((q: any) => ({
       text: q.text,
@@ -269,15 +272,15 @@ export class InstructorViewComponent implements OnInit {
       correct: Number(q.correct)
     }));
 
-    const content = { 
-      title: val.title, 
-      type: 'assignment', 
-      courseId: this.selectedCourse.id, 
+    const content = {
+      title: val.title,
+      type: 'assignment',
+      courseId: this.selectedCourse.id,
       questions: mappedQuestions,
       index: this.courseContent.length
-    }; 
-    
-    this.saveContent(content, this.quizForm); 
+    };
+
+    this.saveContent(content, this.quizForm);
   }
 
   saveContent(content: any, form: FormGroup) {
